@@ -7,7 +7,8 @@ import SummaryCards from '@/components/SummaryCards';
 import ExpenseChart from '@/components/ExpenseChart';
 import ExpenseForm from '@/components/ExpenseForm';
 import ExpenseList from '@/components/ExpenseList';
-import { Plus } from 'lucide-react';
+import ExportModal from '@/components/ExportModal';
+import { Plus, Download } from 'lucide-react';
 
 export default function HomePage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -20,6 +21,7 @@ export default function HomePage() {
   });
   const [showForm, setShowForm] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [showExportModal, setShowExportModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,6 +70,14 @@ export default function HomePage() {
     }
   };
 
+  const handleOpenExportModal = () => {
+    setShowExportModal(true);
+  };
+
+  const handleCloseExportModal = () => {
+    setShowExportModal(false);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-96">
@@ -89,13 +99,24 @@ export default function HomePage() {
               <h3 className="text-lg font-medium text-gray-900">
                 Quick Actions
               </h3>
-              <button
-                onClick={handleAddExpense}
-                className="btn-primary flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add Expense
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleOpenExportModal}
+                  disabled={expenses.length === 0}
+                  className="btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title={expenses.length === 0 ? 'No data to export' : 'Advanced export options'}
+                >
+                  <Download className="h-4 w-4" />
+                  Advanced Export
+                </button>
+                <button
+                  onClick={handleAddExpense}
+                  className="btn-primary flex items-center gap-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Expense
+                </button>
+              </div>
             </div>
           </div>
           <div className="card-content">
@@ -110,7 +131,7 @@ export default function HomePage() {
                 • View and filter your expense history
               </p>
               <p className="text-sm text-gray-500">
-                • Export your data for external analysis
+                • Advanced export with multiple formats (CSV, JSON, PDF)
               </p>
             </div>
           </div>
@@ -130,6 +151,12 @@ export default function HomePage() {
           onCancel={handleFormCancel}
         />
       )}
+
+      <ExportModal
+        isOpen={showExportModal}
+        onClose={handleCloseExportModal}
+        expenses={expenses}
+      />
     </div>
   );
 }
