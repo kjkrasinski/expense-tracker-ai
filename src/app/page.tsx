@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react';
 import { Expense, ExpenseSummary } from '@/types/expense';
 import { expenseStorage } from '@/utils/storage';
+import { exportExpensesToCSV } from '@/utils/csvExport';
 import SummaryCards from '@/components/SummaryCards';
 import ExpenseChart from '@/components/ExpenseChart';
 import ExpenseForm from '@/components/ExpenseForm';
 import ExpenseList from '@/components/ExpenseList';
-import { Plus } from 'lucide-react';
+import { Plus, Download } from 'lucide-react';
 
 export default function HomePage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -68,6 +69,10 @@ export default function HomePage() {
     }
   };
 
+  const handleExportData = () => {
+    exportExpensesToCSV(expenses);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-96">
@@ -89,13 +94,23 @@ export default function HomePage() {
               <h3 className="text-lg font-medium text-gray-900">
                 Quick Actions
               </h3>
-              <button
-                onClick={handleAddExpense}
-                className="btn-primary flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add Expense
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleExportData}
+                  className="btn-secondary flex items-center gap-2"
+                  disabled={expenses.length === 0}
+                >
+                  <Download className="h-4 w-4" />
+                  Export Data
+                </button>
+                <button
+                  onClick={handleAddExpense}
+                  className="btn-primary flex items-center gap-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Expense
+                </button>
+              </div>
             </div>
           </div>
           <div className="card-content">
