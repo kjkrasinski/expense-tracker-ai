@@ -7,7 +7,8 @@ import SummaryCards from '@/components/SummaryCards';
 import ExpenseChart from '@/components/ExpenseChart';
 import ExpenseForm from '@/components/ExpenseForm';
 import ExpenseList from '@/components/ExpenseList';
-import { Plus } from 'lucide-react';
+import CloudExportDashboard from '@/components/CloudExportDashboard';
+import { Plus, Cloud } from 'lucide-react';
 
 export default function HomePage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -20,6 +21,7 @@ export default function HomePage() {
   });
   const [showForm, setShowForm] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [showCloudExport, setShowCloudExport] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,6 +70,14 @@ export default function HomePage() {
     }
   };
 
+  const handleOpenCloudExport = () => {
+    setShowCloudExport(true);
+  };
+
+  const handleCloseCloudExport = () => {
+    setShowCloudExport(false);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-96">
@@ -89,13 +99,24 @@ export default function HomePage() {
               <h3 className="text-lg font-medium text-gray-900">
                 Quick Actions
               </h3>
-              <button
-                onClick={handleAddExpense}
-                className="btn-primary flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add Expense
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleOpenCloudExport}
+                  disabled={expenses.length === 0}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
+                  title={expenses.length === 0 ? 'No data to export' : 'Cloud Export Hub - Connect, Share, Automate'}
+                >
+                  <Cloud className="h-4 w-4" />
+                  Cloud Export Hub
+                </button>
+                <button
+                  onClick={handleAddExpense}
+                  className="btn-primary flex items-center gap-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Expense
+                </button>
+              </div>
             </div>
           </div>
           <div className="card-content">
@@ -110,7 +131,7 @@ export default function HomePage() {
                 • View and filter your expense history
               </p>
               <p className="text-sm text-gray-500">
-                • Export your data for external analysis
+                • Cloud integrations, sharing, and automated exports
               </p>
             </div>
           </div>
@@ -130,6 +151,12 @@ export default function HomePage() {
           onCancel={handleFormCancel}
         />
       )}
+
+      <CloudExportDashboard
+        isOpen={showCloudExport}
+        onClose={handleCloseCloudExport}
+        expenses={expenses}
+      />
     </div>
   );
 }
